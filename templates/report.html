@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="page-header">
+    <p class="kicker">Incident Review</p>
+    <h1>Latest Scan Intelligence Report</h1>
+    <p>Detailed security findings for IAM identity posture and S3 bucket exposure.</p>
+  </div>
+  <div class="toolbar" style="margin-bottom:12px">
+    <a href="{{ url_for('home') }}">Back to Dashboard</a>
+    <a href="{{ url_for('download_latest_report') }}">Download JSON</a>
+  </div>
+
+  {% if not report %}
+    <div class="card">
+      <p class="muted">No report file found. Run a scan from the homepage.</p>
+    </div>
+  {% else %}
+    <div class="card">
+      <h2 class="section-title">Scan Metadata</h2>
+      <div class="meta-grid">
+        <div class="meta-item">
+          <div class="meta-label">Generated At (UTC)</div>
+          <div>{{ report.generated_at_utc }}</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Total S3 Buckets Scanned</div>
+          <div>{{ report.total_buckets_scanned }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card section">
+      <h2 class="section-title">IAM Findings</h2>
+      {% set iam = report.iam_result %}
+      {% set iam_class = "risk-low" if iam.risk_level == "Low" else ("risk-medium" if iam.risk_level == "Medium" else "risk-high") %}
+      <p><strong>Risk:</strong> <span class="risk-badge {{ iam_class }}">{{ iam.risk_level }} ({{ iam.risk_score }}/100)</span></p>
+
+      <h3>Issues</h3>
+      {% if iam.issues %}
+        <ul>
+          {% for issue in iam.issues %}
+            <li><strong>[{{ issue.severity }}]</strong> {{ issue.title }} - {{ issue.description }}</li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="muted">No IAM issues detected.</p>
+      {% endif %}
+
+      <h3>Recommendations</h3>
+      <ul>
+        {% for rec in iam.recommendations %}
+          <li>{{ rec }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="card section">
+      <h2 class="section-title">S3 Findings</h2>
+      {% if report.s3_results %}
+        {% for bucket in report.s3_results %}
+          {% set bucket_class = "risk-low" if bucket.risk_level == "Low" else ("risk-medium" if bucket.risk_level == "Medium" else "risk-high") %}
+          <div class="sub-card">
+            <h3>{{ bucket.bucket_name }}</h3>
+            <p><strong>Risk:</strong> <span class="risk-badge {{ bucket_class }}">{{ bucket.risk_level }} ({{ bucket.risk_score }}/100)</span></p>
+
+            <h4>Issues</h4>
+            {% if bucket.issues %}
+              <ul>
+                {% for issue in bucket.issues %}
+                  <li><strong>[{{ issue.severity }}]</strong> {{ issue.title }} - {{ issue.description }}</li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              <p class="muted">No S3 issues detected.</p>
+            {% endif %}
+
+            <h4>Recommendations</h4>
+            <ul>
+              {% for rec in bucket.recommendations %}
+                <li>{{ rec }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endfor %}
+      {% else %}
+        <p class="muted">No buckets found in report.</p>
+      {% endif %}
+    </div>
+  {% endif %}
+{% endblock %}

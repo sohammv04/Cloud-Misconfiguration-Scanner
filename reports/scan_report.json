@@ -1,0 +1,52 @@
+{
+  "generated_at_utc": "2026-04-30T19:56:04.741671+00:00",
+  "total_buckets_scanned": 1,
+  "s3_results": [
+    {
+      "bucket_name": "scanner-bucket-soham-2026",
+      "issues": [
+        {
+          "code": "S3_PUBLIC_ACCESS_BLOCK_INCOMPLETE",
+          "title": "Public access protections are not fully enabled",
+          "description": "One or more public access block settings are disabled, which can expose objects or bucket policies to the internet.",
+          "severity": "High"
+        },
+        {
+          "code": "S3_VERSIONING_DISABLED",
+          "title": "Versioning is not enabled",
+          "description": "Versioning is disabled or suspended, reducing resilience against accidental deletion and ransomware impact.",
+          "severity": "Medium"
+        }
+      ],
+      "risk_score": 90,
+      "risk_level": "High",
+      "recommendations": [
+        "Enable all four S3 Public Access Block settings (BlockPublicAcls, IgnorePublicAcls, BlockPublicPolicy, RestrictPublicBuckets) at the bucket level.",
+        "Enable bucket versioning to improve recovery from accidental overwrites/deletions and support stronger incident response."
+      ]
+    }
+  ],
+  "iam_result": {
+    "account_scope": "account",
+    "issues": [
+      {
+        "code": "IAM_USERS_WITH_ADMIN_PRIVILEGES",
+        "title": "IAM users with admin-level privileges detected",
+        "description": "The following IAM users appear to have admin-level permissions: scanner-user.",
+        "severity": "High"
+      },
+      {
+        "code": "IAM_OVERLY_PERMISSIVE_POLICIES",
+        "title": "IAM users with overly permissive policies detected",
+        "description": "Policies allowing unrestricted access were found for users: scanner-user.",
+        "severity": "High"
+      }
+    ],
+    "risk_score": 100,
+    "risk_level": "High",
+    "recommendations": [
+      "Replace long-lived IAM user admin access with least-privilege roles, and enforce MFA for any remaining privileged identities.",
+      "Restrict wildcard permissions (`Action: *`, `Resource: *`) by scoping actions/resources to required services and specific ARNs."
+    ]
+  }
+}

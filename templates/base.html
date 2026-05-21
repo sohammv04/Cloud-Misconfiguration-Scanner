@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cloud Security Operations Dashboard</title>
+    <style>
+      :root {
+        --bg: #070b14;
+        --panel: #101826;
+        --panel-soft: #0d1421;
+        --border: #1f2a3d;
+        --text: #e5ecf7;
+        --muted: #92a3bd;
+        --accent: #3b82f6;
+        --risk-low-text: #14532d;
+        --risk-low-bg: #bbf7d0;
+        --risk-low-border: #4ade80;
+        --risk-medium-text: #854d0e;
+        --risk-medium-bg: #fef08a;
+        --risk-medium-border: #facc15;
+        --risk-high-text: #7f1d1d;
+        --risk-high-bg: #fecaca;
+        --risk-high-border: #f87171;
+      }
+      body {
+        font-family: "Segoe UI", Tahoma, sans-serif;
+        margin: 0;
+        background: linear-gradient(180deg, #060910 0%, var(--bg) 100%);
+        color: var(--text);
+      }
+      .container {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 26px 24px 32px;
+      }
+      .page-header {
+        margin-bottom: 16px;
+        border: 1px solid var(--border);
+        background: radial-gradient(circle at top left, #172744 0%, #0d1524 45%, #0b101b 100%);
+        border-radius: 12px;
+        padding: 16px 18px;
+      }
+      .kicker {
+        color: #7dd3fc;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        font-size: 12px;
+        margin: 0 0 6px;
+        font-weight: 700;
+      }
+      .page-header h1 {
+        margin: 0;
+        font-size: 28px;
+      }
+      .page-header p {
+        margin: 8px 0 0;
+        color: var(--muted);
+      }
+      .card {
+        background: linear-gradient(180deg, var(--panel) 0%, var(--panel-soft) 100%);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px 18px;
+        margin-bottom: 14px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      }
+      .section {
+        margin-bottom: 22px;
+      }
+      .section-title {
+        margin: 0 0 10px 0;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--border);
+        font-size: 18px;
+      }
+      .sub-card {
+        background: #0b1321;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 12px;
+        margin-bottom: 12px;
+      }
+      .sub-card h3 {
+        margin-bottom: 8px;
+      }
+      .row {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      input, button {
+        padding: 10px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        color: var(--text);
+        background: #0a1220;
+      }
+      input { min-width: 220px; }
+      button {
+        cursor: pointer;
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent);
+        font-weight: 600;
+      }
+      h1, h2, h3, h4 { margin-top: 0; }
+      ul { margin: 8px 0 0 18px; }
+      li { margin-bottom: 4px; }
+      .toolbar {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .toolbar a {
+        background: #0a1220;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 8px 10px;
+        font-size: 14px;
+      }
+      .meta-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 10px;
+      }
+      .meta-item {
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: #0b1321;
+        padding: 10px;
+      }
+      .meta-label {
+        color: var(--muted);
+        font-size: 12px;
+        margin-bottom: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+      }
+      .risk-badge {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-weight: 700;
+        border: 1px solid transparent;
+        font-size: 13px;
+      }
+      .risk-low { color: var(--risk-low-text); background: var(--risk-low-bg); border-color: var(--risk-low-border); }
+      .risk-medium { color: var(--risk-medium-text); background: var(--risk-medium-bg); border-color: var(--risk-medium-border); }
+      .risk-high { color: var(--risk-high-text); background: var(--risk-high-bg); border-color: var(--risk-high-border); }
+      .muted { color: var(--muted); }
+      a { color: #7cc9ff; text-decoration: none; }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      {% block content %}{% endblock %}
+    </div>
+  </body>
+</html>

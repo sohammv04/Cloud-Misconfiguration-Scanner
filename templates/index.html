@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="page-header">
+    <p class="kicker">Security Operations Center</p>
+    <h1>Cloud Misconfiguration Scanner Dashboard</h1>
+    <p>Monitor AWS S3 and IAM exposure posture, run scans, and review actionable findings.</p>
+  </div>
+
+  <div class="card">
+    <h2 class="section-title">Scan Controls</h2>
+    <form id="scan-form" method="post" action="{{ url_for('trigger_scan') }}" class="row">
+      <input id="region" type="text" name="region" placeholder="AWS region (optional)">
+      <input id="profile" type="text" name="profile" placeholder="AWS profile (optional)">
+      <button id="scan-btn" type="submit">Start Scan</button>
+    </form>
+    <p id="scan-status" class="muted"></p>
+    <p class="muted">Scanner uses existing project modules and updates the latest report file.</p>
+  </div>
+
+  <div id="results-root"></div>
+
+  <script>
+    const initialReport = {{ report | tojson }};
+    const reportRoute = "{{ url_for('latest_report') }}";
+    const downloadRoute = "{{ url_for('download_latest_report') }}";
+    const scanRoute = "{{ url_for('trigger_scan') }}";
+
+    function riskClass(level) {
+      if (level === "High") return "risk-high";
+      if (level === "Medium") return "risk-medium";
+      return "risk-low";
+    }
+
+    function renderIssues(issues, emptyMessage) {
+      if (!issues || issues.length === 0) {
+        return `<p class="muted">${emptyMessage}</p>`;
+      }
+      const items = issues.map((issue) => `<li>[${issue.severity}] ${issue.title}</li>`).join("");
+      return `<ul>${items}</ul>`;
+    }
+
+    function renderReport(report) {
+      const root = document.getElementById("results-root");
+      if (!report) {
+        root.innerHTML = `
+          <div class="card section">
+            <h2 class="section-title">Latest Report Snapshot</h2>
+            <p class="muted">No report found yet. Trigger a scan to generate one.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const iam = report.iam_result;
+      const s3Results = report.s3_results || [];
+      const s3Markup = s3Results.length === 0
+        ? '<p class="muted">No buckets found in the latest report.</p>'
+        : s3Results.map((bucket) => `
+            <div class="sub-card">
+              <h3>${bucket.bucket_name}</h3>
+              <p><strong>Risk:</strong> <span class="risk-badge ${riskClass(bucket.risk_level)}">${bucket.risk_level} (${bucket.risk_score}/100)</span></p>
+              ${renderIssues(bucket.issues, "No issues detected.")}
+            </div>
+          `).join("");
+
+      root.innerHTML = `
+        <div class="card section">
+          <h2 class="section-title">Latest Report Snapshot</h2>
+          <div class="meta-grid">
+            <div class="meta-item">
+              <div class="meta-label">Generated</div>
+              <div>${report.generated_at_utc}</div>
+            </div>
+            <div class="meta-item">
+              <div class="meta-label">Total S3 Buckets</div>
+              <div>${report.total_buckets_scanned}</div>
+            </div>
+            <div class="meta-item">
+              <div class="meta-label">IAM Risk</div>
+              <div><span class="risk-badge ${riskClass(iam.risk_level)}">${iam.risk_level} (${iam.risk_score}/100)</span></div>
+            </div>
+          </div>
+          <div class="toolbar" style="margin-top:10px">
+            <a href="${reportRoute}">Open Full Report</a>
+            <a href="${downloadRoute}">Download JSON</a>
+          </div>
+        </div>
+
+        <div class="card section">
+          <h2 class="section-title">IAM Threat Surface</h2>
+          <p><strong>Risk:</strong> <span class="risk-badge ${riskClass(iam.risk_level)}">${iam.risk_level} (${iam.risk_score}/100)</span></p>
+          ${renderIssues(iam.issues, "No IAM issues detected.")}
+        </div>
+
+        <div class="card section">
+          <h2 class="section-title">S3 Storage Exposure</h2>
+          ${s3Markup}
+        </div>
+      `;
+    }
+
+    async function submitScan(event) {
+      event.preventDefault();
+      const form = document.getElementById("scan-form");
+      const button = document.getElementById("scan-btn");
+      const status = document.getElementById("scan-status");
+
+      button.disabled = true;
+      button.textContent = "Scanning...";
+      status.textContent = "Scan in progress. Please wait...";
+
+      try {
+        const formData = new FormData(form);
+        const response = await fetch(scanRoute, {
+          method: "POST",
+          headers: { "X-Requested-With": "XMLHttpRequest" },
+          body: formData
+        });
+        if (!response.ok) {
+          throw new Error(`Scan failed with status ${response.status}`);
+        }
+        const payload = await response.json();
+        renderReport(payload.report);
+        status.textContent = "Scan complete. Results were refreshed.";
+      } catch (error) {
+        status.textContent = "Scan failed. Please retry.";
+      } finally {
+        button.disabled = false;
+        button.textContent = "Start Scan";
+      }
+    }
+
+    document.getElementById("scan-form").addEventListener("submit", submitScan);
+    renderReport(initialReport);
+  </script>
+{% endblock %}
